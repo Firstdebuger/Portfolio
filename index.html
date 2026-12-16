@@ -31,7 +31,7 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;paddin
 .mark:hover{transform:translateY(-2px)}
 .mark svg{width:54px;height:54px;filter:drop-shadow(0 6px 18px rgba(233,184,114,.22))}
 .mark span{font-size:11px;font-weight:600;letter-spacing:.34em;text-transform:uppercase;color:var(--text);margin-right:-.34em}
-.nav{display:flex;gap:24px;font-size:15px;color:#d6d2ca}
+.nav{display:flex;gap:18px;font-size:14px;color:#d6d2ca;white-space:nowrap}
 .nav a:hover{color:var(--accent)}
 .btn{display:inline-flex;align-items:center;gap:10px;padding:12px 22px;border-radius:999px;background:var(--accent);color:#15120c;font-weight:650;font-size:15px;transition:transform .2s,filter .2s}
 .btn:hover{transform:translateY(-1px);filter:brightness(1.08)}
@@ -71,15 +71,18 @@ section.block{padding:88px 0 8px}
 .head h2{font-size:clamp(32px,4.4vw,56px);line-height:1;letter-spacing:-.03em;margin:0;font-weight:720}
 .head p{margin:0 0 0 auto;max-width:400px;color:var(--mute);font-size:15px;text-align:right}
 
-.grid{display:grid;gap:22px}
+.grid{display:grid;gap:22px;align-items:start}
 .grid.three{grid-template-columns:repeat(3,1fr)}
+.grid.four{grid-template-columns:16fr 16fr 16fr 9fr}
 .grid.two{grid-template-columns:repeat(2,1fr)}
-.grid.course{grid-template-columns:256fr 81fr 81fr}
+.grid.course,.grid.mix{grid-template-columns:256fr 81fr 81fr}
+.grid.course4{grid-template-columns:256fr 81fr 81fr 81fr}
 .grid.feature{grid-template-columns:1.7fr 1fr;align-items:center;gap:44px}
 
 .card{display:block;text-align:left;width:100%}
 .shot{position:relative;display:block;aspect-ratio:16/9;border-radius:var(--r);overflow:hidden;background:var(--panel)}
 .card.vert .shot{aspect-ratio:9/16}
+.card.sq .shot{aspect-ratio:1/1}
 .shot img,.shot video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transition:transform .6s cubic-bezier(.2,.7,.2,1),opacity .35s}
 .shot video{opacity:0}
 .shot video.on{opacity:1}
@@ -224,8 +227,11 @@ footer .wrap > :last-child{justify-self:end}
   .head{flex-wrap:wrap}
   .head p{margin-left:0;text-align:left;max-width:none;width:100%}
   .grid.three,.grid.two,.grid.feature{grid-template-columns:1fr}
-  .grid.course{grid-template-columns:1fr 1fr}
-  .grid.course .card:first-child{grid-column:1/-1}
+  .grid.four{grid-template-columns:1fr 1fr}
+  .grid.course,.grid.mix{grid-template-columns:1fr 1fr}
+  .grid.course .card:first-child,.grid.mix .card:first-child{grid-column:1/-1}
+  .grid.course4{grid-template-columns:repeat(3,1fr)}
+  .grid.course4 .card:first-child{grid-column:1/-1}
   .grid.feature{gap:20px}
   .flow{grid-template-columns:1fr;gap:28px}
   .ai-grid{grid-template-columns:1fr 1fr;gap:12px}
@@ -354,13 +360,14 @@ footer .wrap > :last-child{justify-self:end}
   $("mark").innerHTML = MARK; $("mark").appendChild(el("span", null, "Портфолио"));
   $("role").textContent = P.role + " · портфолио"; $("tagline").textContent = P.tagline;
   $("foot").textContent = "© " + new Date().getFullYear() + " " + P.name;
-  [[all.length, "работ"], [P.sections.length, "направления"], ["16:9 и 9:16", "форматы"]].forEach(function(f){
+  function pl(n, f){ var m = n % 100; if (m >= 11 && m <= 19) return f[2]; var d = n % 10; return d === 1 ? f[0] : (d >= 2 && d <= 4 ? f[1] : f[2]); }
+  [[all.length, pl(all.length, ["работа", "работы", "работ"])], [P.sections.length, pl(P.sections.length, ["направление", "направления", "направлений"])], ["16:9, 9:16 и 1:1", "форматы"]].forEach(function(f){
     var s = el("span"); var b = el("b", null, f[0] + " "); s.appendChild(b); s.appendChild(document.createTextNode(f[1])); $("facts").appendChild(s);
   });
 
   var PLAY = '<svg viewBox="0 0 24 24"><path d="M7 4.5v15l13-7.5z"/></svg>';
   function card(w){
-    var b = el("button", "card" + (w.vertical ? " vert" : "")); b.type = "button"; b.dataset.id = w.id;
+    var b = el("button", "card" + (w.vertical ? " vert" : "") + (w.square ? " sq" : "")); b.type = "button"; b.dataset.id = w.id;
     b.setAttribute("aria-label", "Смотреть: " + w.title + ", " + w.time);
     var shot = el("span", "shot");
     var img = el("img"); img.src = "media/" + w.id + ".jpg"; img.alt = ""; img.loading = "lazy"; shot.appendChild(img);
@@ -599,7 +606,7 @@ footer .wrap > :last-child{justify-self:end}
     cards.forEach(stopPreview); hero.pause();
     vid.poster = "media/" + w.id + ".jpg"; vid.src = "media/" + w.id + ".mp4";
     $("lbKind").textContent = w.section; $("lbTitle").textContent = w.title;
-    $("lbMeta").textContent = w.kind + " · " + w.time + (w.vertical ? " · 9:16" : " · 16:9");
+    $("lbMeta").textContent = w.kind + " · " + w.time + (w.square ? " · 1:1" : w.vertical ? " · 9:16" : " · 16:9");
     $("lbText").textContent = w.text; tags(w.tags, $("lbTags"));
     $("lbCount").textContent = (i + 1) + " / " + all.length;
     lb.classList.add("open"); document.body.style.overflow = "hidden";
