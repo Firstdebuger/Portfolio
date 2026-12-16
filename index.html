@@ -80,9 +80,12 @@ section.block{padding:88px 0 8px}
 .grid.feature{grid-template-columns:1.7fr 1fr;align-items:center;gap:44px}
 
 .card{display:block;text-align:left;width:100%}
-.shot{position:relative;display:block;aspect-ratio:16/9;border-radius:var(--r);overflow:hidden;background:var(--panel)}
+.shot{position:relative;display:block;aspect-ratio:16/9;border-radius:var(--r);overflow:hidden;background:var(--panel);border:1px solid var(--line);transition:border-color .3s,box-shadow .3s}
+.card:hover .shot{border-color:rgba(233,184,114,.45);box-shadow:0 14px 36px -10px rgba(0,0,0,.65)}
 .card.vert .shot{aspect-ratio:9/16}
-.card.sq .shot{aspect-ratio:1/1}
+.card.sq .shot{aspect-ratio:1/1;background:radial-gradient(circle at 50% 47%,#1d1d26 0%,#0b0b0f 74%)}
+.card.sq .shot img,.card.sq .shot video{clip-path:circle(41% at 50% 47%)}
+.fmt{position:absolute;left:12px;top:12px;z-index:2;font-size:11.5px;font-weight:600;letter-spacing:.06em;background:rgba(10,10,12,.72);backdrop-filter:blur(6px);border:1px solid rgba(255,255,255,.14);padding:3px 9px;border-radius:999px;color:#e4e0d8}
 .shot img,.shot video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transition:transform .6s cubic-bezier(.2,.7,.2,1),opacity .35s}
 .shot video{opacity:0}
 .shot video.on{opacity:1}
@@ -97,6 +100,8 @@ section.block{padding:88px 0 8px}
 .cap .k{display:block;font-size:12.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--mute)}
 .cap .t{display:block;font-size:21px;font-weight:650;letter-spacing:-.01em;margin-top:3px}
 .card.vert .cap .t{font-size:18px}
+.cap .mini-tags{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.cap .mini-tags span{font-size:11.5px;color:var(--mute);border:1px solid var(--line);padding:2px 8px;border-radius:999px}
 .card:focus-visible{outline:2px solid var(--accent);outline-offset:6px;border-radius:var(--r)}
 
 .feature-text .k{font-size:12.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--mute)}
@@ -208,6 +213,7 @@ footer .wrap > :last-child{justify-self:end}
 .lb.open{display:grid}
 .stage{position:relative;display:grid;place-items:center;padding:56px 24px 24px;min-height:0;min-width:0}
 .stage video{max-width:100%;max-height:calc(100svh - 80px);border-radius:10px;background:#000;outline:none;box-shadow:0 30px 80px rgba(0,0,0,.6)}
+.stage video.sq{border-radius:50%;aspect-ratio:1/1;object-fit:cover;box-shadow:0 0 0 2px rgba(233,184,114,.35),0 30px 80px rgba(0,0,0,.7)}
 .info{border-left:1px solid var(--line);background:var(--panel);padding:64px 30px 30px;overflow:auto;display:flex;flex-direction:column}
 .info .k{font-size:12.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--accent)}
 .info h3{font-size:30px;line-height:1.1;letter-spacing:-.02em;margin:10px 0 6px}
@@ -372,9 +378,16 @@ footer .wrap > :last-child{justify-self:end}
     var shot = el("span", "shot");
     var img = el("img"); img.src = "media/" + w.id + ".jpg"; img.alt = ""; img.loading = "lazy"; shot.appendChild(img);
     var pl = el("span", "play"); pl.innerHTML = PLAY; shot.appendChild(pl);
+    if (w.square) shot.appendChild(el("span", "fmt", "1:1 · Кружок"));
+    else if (w.vertical) shot.appendChild(el("span", "fmt", "9:16"));
     shot.appendChild(el("span", "time", w.time));
     b.appendChild(shot);
     var cap = el("span", "cap"); cap.appendChild(el("span", "k", w.kind)); cap.appendChild(el("span", "t", w.title));
+    if (w.tags && w.tags.length) {
+      var mt = el("span", "mini-tags");
+      w.tags.slice(0, 3).forEach(function(t){ mt.appendChild(el("span", null, t)) });
+      cap.appendChild(mt);
+    }
     b.appendChild(cap);
     b.addEventListener("click", function(){ open(w.id) });
     return b;
@@ -605,6 +618,7 @@ footer .wrap > :last-child{justify-self:end}
     cur = i; var w = all[i];
     cards.forEach(stopPreview); hero.pause();
     vid.poster = "media/" + w.id + ".jpg"; vid.src = "media/" + w.id + ".mp4";
+    vid.classList.toggle("sq", !!w.square);
     $("lbKind").textContent = w.section; $("lbTitle").textContent = w.title;
     $("lbMeta").textContent = w.kind + " · " + w.time + (w.square ? " · 1:1" : w.vertical ? " · 9:16" : " · 16:9");
     $("lbText").textContent = w.text; tags(w.tags, $("lbTags"));
